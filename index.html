@@ -1,0 +1,848 @@
+import React, { useState } from 'react';
+import { 
+  Shield, 
+  Layers, 
+  Compass, 
+  Truck, 
+  CheckCircle, 
+  Printer, 
+  User, 
+  Briefcase, 
+  Calendar, 
+  Languages, 
+  FileText, 
+  Sparkles,
+  Info,
+  Check,
+  HelpCircle,
+  XCircle,
+  Clock
+} from 'lucide-react';
+
+export default function App() {
+  const [lang, setLang] = useState('ar'); // 'ar' or 'en'
+  const [operatorName, setOperatorName] = useState('');
+  const [position, setPosition] = useState('FBU Operator');
+  const [rigNumber, setRigNumber] = useState('FBU-12');
+  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [activeTab, setActiveTab] = useState('all'); // 'all', 'b1', 'b2', 'b3', 'b4'
+
+  // Checklist state for 4 major oilfield barriers
+  const [checklistState, setChecklistState] = useState({
+    // Barrier 1: Hydrocarbons & H2S
+    b1_1: 'pending', b1_2: 'pending', b1_3: 'pending', b1_4: 'pending', b1_5: 'pending',
+    b1_6: 'pending', b1_7: 'pending', b1_8: 'pending', b1_9: 'pending', b1_10: 'pending',
+    b1_11: 'pending', b1_12: 'pending',
+    // Barrier 2: Objects at Height
+    b2_1: 'pending', b2_2: 'pending', b2_3: 'pending', b2_4: 'pending', b2_5: 'pending',
+    b2_6: 'pending', b2_7: 'pending', b2_8: 'pending', b2_9: 'pending', b2_10: 'pending',
+    b2_11: 'pending', b2_12: 'pending', b2_13: 'pending', b2_14: 'pending', b2_15: 'pending',
+    // Barrier 3: Compression & Structural
+    b3_1: 'pending', b3_2: 'pending', b3_3: 'pending', b3_4: 'pending', b3_5: 'pending',
+    b3_6: 'pending', b3_7: 'pending', b3_8: 'pending', b3_9: 'pending', b3_10: 'pending',
+    b3_11: 'pending', b3_12: 'pending', b3_13: 'pending', b3_14: 'pending', b3_15: 'pending',
+    // Barrier 4: Land Transport
+    b4_1: 'pending', b4_2: 'pending', b4_3: 'pending', b4_4: 'pending', b4_5: 'pending',
+    b4_6: 'pending', b4_7: 'pending', b4_8: 'pending', b4_9: 'pending', b4_10: 'pending',
+    b4_11: 'pending', b4_12: 'pending', b4_13: 'pending', b4_14: 'pending', b4_15: 'pending',
+    b4_16: 'pending'
+  });
+
+  const translations = {
+    ar: {
+      title: "بطاقة ملكية الحواجز الأمنية",
+      subtitle: "لوحة التحقق التفاعلية لمشغلي وحدات التدفق الضخي (FBU)",
+      companyName: "شليم النفطية",
+      name: "اسم المشغّل الكـامل",
+      positionLabel: "المسمى الوظيفي",
+      rigLabel: "رقم وحدة الـ FBU / جهاز الحفر",
+      dateLabel: "تاريخ التحقق الميداني",
+      allBarriers: "جميع الحواجز",
+      statusPending: "قيد التحقق",
+      statusVerified: "مطابق وآمن",
+      statusNA: "غير منطبق",
+      complianceScore: "مؤشر جاهزية الحواجز الأمنية بالموقع",
+      resetBtn: "إعادة ضبط البطاقة",
+      printBtn: "طباعة التقرير / تصدير PDF",
+      criticalDocs: "المستندات والبروتوكولات الحرجة لحفظ السلامة (SCE)",
+      designerTag: "تصميم :- ماجد المحرمي",
+      verifiedShort: "تم التحقق",
+      pendingShort: "انتظار",
+      naShort: "مستثنى",
+      
+      // Barriers headings
+      b1_title: "1. الهيدروكربونات والغازات السامة تحت السطحية (H2S)",
+      b1_desc: "تأمين التحكم في ضغط فوهة البئر، ومنع انبعاث غاز كبريتيد الهيدروجين القاتل بالبيئة المحيطة.",
+      
+      b2_title: "2. الأجسام المتساقطة ومخاطر العمل في الارتفاعات (DROPs)",
+      b2_desc: "تأمين بيئة العمل العلوية والرافعات وتطبيقات خطط منع تساقط الأدوات والمعدات الثقيلة.",
+      
+      b3_title: "3. الأجسام المضغوطة ومخاطر الانهيار الإنشائي والهيكلي",
+      b3_desc: "التحقق من سلامة سارية جهاز الحفر والأنظمة الهيدروليكية عالية الضغط لمنع الحوادث الجسيمة.",
+      
+      b4_title: "4. سلامة النقل البري وإدارة الرحلات الصحراوية",
+      b4_desc: "مراقبة السياقة الوقائية، والتحقق من سلامة الأوزان والربط اللوجستي الآمن.",
+
+      // Critical Documents descriptions
+      doc_handover: "تسليم الوردية الموثق: نقل معلومات ومخاطر الآبار بدقة بين الورديات المتناوبة.",
+      doc_ptw: "تصريح العمل (PTW): الصمام الإجرائي الأساسي المعتمد لبدء أي عمل حرج بالحقول.",
+      doc_sop: "إجراءات التشغيل القياسية (SOP): الامتثال الحرفي لخطوات العمل الفنية المعتمدة هندسياً.",
+      doc_jha: "تحليل مخاطر الوظيفة (JHA): تفكيك الأنشطة الصعبة وتحديد تدابير السيطرة الوقائية عليها.",
+      doc_tric: "بطاقة تقييم المخاطر (TRIC): التقييم الميداني السريع للمخاطر المتغيرة مباشرة بموقع العمل.",
+      doc_tbt: "نقاش السلامة الصباحي (TBT): محاذاة الطاقم وتوزيع المهام وتحديد ملاذات التراجع الآمن.",
+      doc_bbs: "سلوكيات السلامة الرصدية (BBS): المراقبة الميدانية الإيجابية لتصحيح السلوك غير الآمن فوراً."
+    },
+    en: {
+      title: "Barrier Ownership Card",
+      subtitle: "Interactive Verification Dashboard for Flushed-By Unit (FBU) Operators",
+      companyName: "Shaleem Petroleum",
+      name: "Operator's Full Name",
+      positionLabel: "Job Title",
+      rigLabel: "FBU Unit / Rig No.",
+      dateLabel: "Field Verification Date",
+      allBarriers: "All Barriers",
+      statusPending: "Pending Check",
+      statusVerified: "Verified Safe",
+      statusNA: "Not Applicable",
+      complianceScore: "Site Barrier Safety Readiness Score",
+      resetBtn: "Reset Safety Card",
+      printBtn: "Print Card / Export PDF",
+      criticalDocs: "Safety Critical Documents & Protocols (SCE)",
+      designerTag: "Designed by: Majid Al-Mahrami",
+      verifiedShort: "Verified",
+      pendingShort: "Pending",
+      naShort: "N/A",
+
+      // Barriers headings
+      b1_title: "1. Hydrocarbon / Surface & Hydrogen Sulphide (H2S)",
+      b1_desc: "Controlling wellbore pressure and preventing toxic H2S release into the working atmosphere.",
+      
+      b2_title: "2. Objects at Height / Overhead & Dropped Objects (DROPs)",
+      b2_desc: "Securing elevated working platforms, masts, and executing rigorous dropped objects prevention.",
+      
+      b3_title: "3. Objects Under Compression / Structural Collapse",
+      b3_desc: "Ensuring structural integrity of the mast, high-pressure hydraulic lines and lift systems.",
+      
+      b4_title: "4. Land Transport & Desert Journey Management",
+      b4_desc: "Monitoring defensive driving compliance, route safety surveys, and secure cargo dispatching.",
+
+      // Critical Documents descriptions
+      doc_handover: "Shift Handover: Documented, meticulous transfer of well status and active hazards.",
+      doc_ptw: "Permit to Work (PTW): The formal authorized gateway for executing any hazardous field tasks.",
+      doc_sop: "Standard Operating Procedures (SOP): Total adherence to approved engineering steps.",
+      doc_jha: "Job Hazard Analysis (JHA): Systematic analytical breakdown of task-specific controls.",
+      doc_tric: "Toolbox Risk Card (TRIC): Dynamic, on-the-spot hazard assessment prior to tasks.",
+      doc_tbt: "Toolbox Talk (TBT): Crew alignment, specific assignments and emergency escape route briefing.",
+      doc_bbs: "Behavior-Based Safety (BBS): Active field observations to guide and reinforce safe habits."
+    }
+  };
+
+  // Detailed Checklist Items for FBU operations matching PDO Oman standards
+  const checklistData = {
+    b1: [
+      { id: 'b1_1', ar: "ضمان إجراء تمارين الاستجابة للطوارئ دورياً حسب الخطة المعتمدة، ومراجعة النتائج وتنفيذ الإجراءات التصحيحية فوراً.", en: "Ensure emergency drills are conducted per plan, review findings and implement corrective actions immediately." },
+      { id: 'b1_2', ar: "التأكد من أن كافة الأجهزة والمعدات الكهربائية بالمناطق الخطرة (زون 1 و 2) مصنفة ضد الانفجار (Ex) ومصانة بالكامل.", en: "Ensure all electrical equipment in Zone 1 & 2 hazardous areas is Ex-rated and fully maintained." },
+      { id: 'b1_3', ar: "في حال نقل موقع العمل أو تغيير التصميم، يجب مطابقة توزيع وتصنيف المناطق الخطرة للـ FBU مع مواصفات API 500B.", en: "Align hazardous area classification of the FBU with API 500B standards during site relocations." },
+      { id: 'b1_4', ar: "تأمين تدريب كافٍ ومستمر للطاقم على سيناريوهات الإنقاذ، مع تواجد مسعفين ومراقبي حرائق معتمدين بالموقع والمخيم.", en: "Provide continuous rescue training for crews, with certified first aiders & fire wardens at site and camp." },
+      { id: 'b1_5', ar: "الالتزام التام بإجراءات التحكم بضغط الآبار ومراجعة مصفوفة القتل المعتمدة من شركة PDO عند رصد أي ضغط غير طبيعي.", en: "Adhere to well control procedures and refer to approved PDO kill matrices upon detecting abnormal pressures." },
+      { id: 'b1_6', ar: "التحقق من توفر مخزون كافٍ من طين القتل بالوزن والنوع المطلوب في الموقع قبل بدء أي عمليات صيانة (Workover).", en: "Verify availability of sufficient stock of correct weight kill mud on site before starting workover operations." },
+      { id: 'b1_7', ar: "تحديد من يتولى قيادة الاستجابة الطارئة بالموقع (OSC) وضمان ربط الاتصال الفوري مع غرفة التحكم الرئيسية للزبون.", en: "Assign the On-Scene Commander (OSC) role and ensure immediate communication setup with the client's control room." },
+      { id: 'b1_8', ar: "التأكد من توفر ومعايرة أجهزة الكشف الثابتة والمحمولة لغاز H2S والغازات القابلة للاشتعال، وتوفر حقائب التنفس الطارئة SCBA.", en: "Ensure availability and calibration of fixed/portable H2S and gas detectors, and emergency SCBA sets." },
+      { id: 'b1_9', ar: "إجراء فحص مستمر لنسب الغازات بالموقع وتدوين القراءات بانتظام تحت مظلة تصريح العمل النشط (PTW).", en: "Perform regular atmospheric gas testing and record readings under the active Permit to Work (PTW)." },
+      { id: 'b1_10', ar: "منع تشغيل أي مركبة أو محرك ديزل داخل المنطقة المصنفة خطرة دون وجود مانع شرر (Spark Arrestor) سليم ومعتمد.", en: "Ban vehicle or diesel engine operations in hazardous zones without verified, functional spark arrestors." },
+      { id: 'b1_11', ar: "التحقق من حيازة جميع العاملين والزوار بالموقع لشهادات تدريب غاز كبريتيد الهيدروجين (H2S) سارية الصلاحية.", en: "Verify all crew members and visitors hold active, valid H2S safety training certificates." },
+      { id: 'b1_12', ar: "التأكد من صلاحية شهادات اختبار معدات منع الانفجار (BOP) وصلاحية رخص التحكم بالآبار (IWCF) للطاقم المعني.", en: "Ensure valid certification of BOP equipment and active IWCF well control licenses for critical crew." }
+    ],
+    b2: [
+      { id: 'b2_1', ar: "تأمين إجراء فحوصات دورية معتمدة من طرف ثالث (3rd Party) لكافة معدات الرفع وسلاسل التثبيت واستبعاد التالف فوراً.", en: "Secure certified 3rd party inspections for all lifting gear and slings, removing damaged items immediately." },
+      { id: 'b2_2', ar: "إجراء عمليات الفحص الهندسي المجدولة لوحدة الـ FBU من قبل جهات فحص معتمدة لضمان كفاءتها التشغيلية.", en: "Conduct scheduled engineering inspections of the FBU unit by approved inspection authorities." },
+      { id: 'b2_3', ar: "التعامل الحصري مع الشركات المعتمدة لدى PDO لعمليات فحص وإصلاح صمامات الأمان ومعدات السلامة الحرجة.", en: "Deal exclusively with PDO-approved vendors for testing and repairing safety critical valves and equipment." },
+      { id: 'b2_4', ar: "الالتزام الصارم بتطبيق سياسة العمل الآمن في الارتفاعات والتأكد من تفهم الطاقم بالكامل لخطوات حماية الأرواح.", en: "Enforce strict working-at-height procedures and ensure the entire crew understands fall protection protocols." },
+      { id: 'b2_5', ar: "استخدام الأدوات المربوطة والمؤمنة بحبال منع السقوط (Tethered Tools) حصرياً عند إجراء أي عمل في المناطق المرتفعة.", en: "Use only tethered tools secured with fall-prevention lanyards when working on elevated structures." },
+      { id: 'b2_6', ar: "مراجعة وتوقيع قائمة فحص ما قبل البدء بعمليات رفع الأفراد (Man-riding Checklists) لضمان خلو الممر من أي مخاطر.", en: "Review and sign the pre-job checklist before initiating any man-riding operations to ensure safe clearances." },
+      { id: 'b2_7', ar: "حظر رفع الأفراد إلا في الحالات المعتمدة والمنصوص عليها في مصفوفة العمليات المسموح بها (MOPO) وبموافقة الإدارة.", en: "Prohibit man-riding unless fully justified in the MOPO matrix and authorized by operations management." },
+      { id: 'b2_8', ar: "تقييم بدائل الوصول الآمنة (مثل السقالات المعتمدة أو الرافعات السليمة) قبل اللجوء لعمليات رفع الأفراد الحرجية.", en: "Evaluate safer access alternatives (such as certified scaffolding or man-lifts) before opting for man-riding." },
+      { id: 'b2_9', ar: "تطبيق التوصيات الفنية لمنع الأجسام المتساقطة وإجراء مسح الـ DROPS الأسبوعي والشهري على السارية والهيكل.", en: "Apply DROPS prevention guidelines and perform weekly and monthly structural DROPS surveys on the mast." },
+      { id: 'b2_10', ar: "الفحص البصري الدقيق لحبال الأمان وأحزمة الظهر ومعدات منع السقوط قبل استخدامها في كل نوبة عمل.", en: "Visually inspect safety harnesses, lifelines, and fall-arrest gear prior to use on every single shift." },
+      { id: 'b2_11', ar: "مراقبة سلامة الشباك الواقية (Safety Nets) وحواجز الحماية المركبة بالمنصات العلوية وتعديل أي ارتخاء بها.", en: "Monitor the condition of safety nets and toe-boards on high platforms, adjusting any slack immediately." },
+      { id: 'b2_12', ar: "التأكد من حصول جميع الفنيين العاملين بالارتفاعات على شهادات تدريب الـ DROPS التخصصية والمعترف بها.", en: "Ensure all personnel working at heights have completed specialist, recognized DROPS training." },
+      { id: 'b2_13', ar: "ضمان إلمام الطاقم بطريقة تركيب بكرة وسلك التراجع الآمن التلقائي (Inertia Reels) واختبار كفاءة قفل السلك.", en: "Ensure the crew knows how to install and test inertia reels and automatic self-retracting lifelines." },
+      { id: 'b2_14', ar: "مراجعة واعتماد خطط الرفع الحرجة (Critical Lift Plans) لجميع الحمولات التي تتجاوز %75 من القدرة التصميمية للرافعة.", en: "Review and approve critical lift plans for all loads exceeding 75% of the crane's rated capacity." },
+      { id: 'b2_15', ar: "قيادة وتفعيل ثقافة منع تساقط الأدوات وإجراء مسح شامل للموقع بطرف ثالث معتمد مرة كل سنتين كحد أقصى.", en: "Champion the DROPS culture on site and ensure a comprehensive 3rd party DROPS survey is done every 2 years." }
+    ],
+    b3: [
+      { id: 'b3_1', ar: "تحديد وترسيم المناطق الحمراء (Red Zones) وتثبيت حواجز فيزيائية متينة لمنع دخول الأفراد غير المصرح لهم أثناء العمليات.", en: "Define and barricade Red Zones with robust physical barriers to prevent unauthorized entry during operations." },
+      { id: 'b3_2', ar: "إجراء الفحوصات الهيكلية الدورية الشاملة لسارية وحدة الـ FBU (CAT III & CAT IV) بواسطة فنيين معتمدين.", en: "Perform comprehensive structural checks (CAT III & CAT IV) on the FBU mast structure using certified inspectors." },
+      { id: 'b3_3', ar: "التحقق من كفاءة ونزاهة أنظمة الرفع والتنزيل الهيدروليكية والميكانيكية واستبدال الخراطيم التالفة بانتظام.", en: "Verify the integrity of hydraulic and mechanical raising/lowering systems, replacing worn hoses systematically." },
+      { id: 'b3_4', ar: "مراجعة ومطابقة القدرة التحميلية للماست والهياكل الأرضية مع أوزان السحب والحمولات المتوقعة لآبار النفط المعنية.", en: "Match the weight ratings of the mast and base structures with expected drag and well load demands." },
+      { id: 'b3_5', ar: "مراجعة دقيقة لخطط تحريك وحدة الـ FBU والتزام الطاقم بخطوات رفع وتنزيل السارية والماست بأمان تام.", en: "Carefully review FBU rig move procedures and ensure the crew strictly follows safe mast raising/lowering sequences." },
+      { id: 'b3_6', ar: "تنفيذ عمليات رفع وتنزيل سارية الوحدة بموجب تصريح عمل نشط وخطة معتمدة موقعياً من مشرف العمليات.", en: "Execute FBU mast raising and lowering operations only under an active PTW and site-approved plan." },
+      { id: 'b3_7', ar: "في حال حدوث ارتطام أو ضرر هيكلي للماست، يتم إيقاف العمل فوراً وإجراء فحص فني وإدارة التغيير (MOC) قبل استئناف النشاط.", en: "In case of structural mast impact, halt operations instantly and execute a Management of Change (MOC) review." },
+      { id: 'b3_8', ar: "تأمين صيانة وفحص صمامات تفريغ الضغط الزائد (Relief Valves) للأنظمة الهيدروليكية والتأكد من ضبطها على الضغط الصحيح.", en: "Maintain and test hydraulic system pressure relief valves, ensuring they are calibrated to designed limit parameters." },
+      { id: 'b3_9', ar: "تطبيق نظام عزل وتأمين مصادر الطاقة المخزنة (LOTO) قبل مباشرة أعمال الصيانة على المضخات أو الخطوط المضغوطة.", en: "Apply strict Lockout/Tagout (LOTO) protocols before beginning maintenance on pumps or high-pressure lines." },
+      { id: 'b3_10', ar: "فحص وتأمين سلاسل وخطوط الأمان المرنة (Whipchecks) على كافة خراطيم الضغط العالي ومعدات الضخ.", en: "Inspect and secure flexible whipchecks on all high-pressure discharge hoses and pumping equipment." },
+      { id: 'b3_11', ar: "التحقق البصري اليومي من عدم وجود تسريبات زيت أو تلف بمكابس الهيدروليك ووحدات التحكم التابعة للمعدة.", en: "Visually inspect hydraulic cylinders and control consoles daily for leaks, wear, or physical damage." },
+      { id: 'b3_12', ar: "الالتزام التام باختبار خطوط التدفق والضخ بالضغط المائي (Hydro-test) دورياً وتوثيق النتائج بسجلات الوحدة.", en: "Ensure regular hydro-testing of FBU flowlines and pumping circuits, documenting results in unit logs." },
+      { id: 'b3_13', ar: "مراقبة مؤشر سرعة الرياح وإيقاف العمليات وإنزال السارية فوراً إذا تجاوزت الرياح الحدود الآمنة للمصنع (OEM).", en: "Monitor wind speeds and stop operations, lowering the mast, if winds exceed OEM-certified safety limits." },
+      { id: 'b3_14', ar: "مراقبة مؤشرات الأوزان (Weight Indicators) باستمرار ومنع تجاوز الحمولات المقررة أو ممارسة السحب الزائد عن الحد المسموح.", en: "Monitor weight indicators continuously and prohibit exceeding safe load ratings or over-pulling." },
+      { id: 'b3_15', ar: "التحقق من تماسك وثبات التربة ودكّها جيداً قبل تثبيت قوائم وحدة الـ FBU لمنع ميلان المعدة أو غرق القوائم بالرمال.", en: "Ensure ground compaction and foundation stability before leveling FBU jacks to prevent equipment tilting." }
+    ],
+    b4: [
+      { id: 'b4_1', ar: "رصد ومتابعة تقارير نظام تتبع حركة المركبات (IVMS) بانتظام لمراقبة سلوك السائقين والحد من السرعة الزائدة والتسارع المفاجئ.", en: "Monitor IVMS reports regularly to analyze driver behaviors, curb speeding, and prevent sudden accelerations." },
+      { id: 'b4_2', ar: "إلزام جميع سائقي الشاحنات والرافعات بالموقع بحيازة رخص قيادة وقائية معتمدة وصالحة من شركة PDO.", en: "Mandate that all truck and crane drivers on site hold valid, active PDO-approved defensive driving permits." },
+      { id: 'b4_3', ar: "مراقبة الالتزام التام بساعات القيادة المسموحة وفترات الراحة الإلزامية لتفادي إجهاد وتعب السائقين بالصحراء.", en: "Enforce strict compliance with driving hour limits and mandatory rest breaks to prevent driver fatigue." },
+      { id: 'b4_4', ar: "إجراء مسح ميداني شامل للطرق الصحراوية ورسم مسارات آمنة قبل تسيير شاحنات نقل وحدة الـ FBU.", en: "Perform comprehensive desert road safety surveys and map out routes prior to dispatching FBU transport." },
+      { id: 'b4_5', ar: "تطبيق بروتوكولات إدارة الرحلات (Journey Management) وتسجيل بيانات المغادرة والوصول عبر غرف التحكم المختصة.", en: "Apply Journey Management protocols, tracking departure and arrival statuses via designated control centers." },
+      { id: 'b4_6', ar: "التحقق من اللياقة البدنية والذهنية والصحية للسائقين قبل تكليفهم بأي رحلة طويلة أو عملية نقل للمعدات.", en: "Assess the physical, mental, and medical fitness of drivers before assigning heavy logistics or long trips." },
+      { id: 'b4_7', ar: "توجيه السائقين بالقيام بوقفات دورية لفحص الإطارات والتأكد من سلامة الشد وربط الحمولة أثناء الرحلة.", en: "Instruct drivers to conduct regular en-route stops to inspect tires and verify cargo securement tension." },
+      { id: 'b4_8', ar: "التأكيد المستمر على تطبيق قواعد إنقاذ الحياة العشرة (Life Saving Rules) في كافة تحركات وعمليات النقل البري.", en: "Continuously reinforce the application of Life Saving Rules across all road transport movements." },
+      { id: 'b4_9', ar: "التحقق التام من ربط وتأمين الشحنات وتثبيتها بسلاسل أو أحزمة شد معتمدة ومطابقة للأوزان والأبعاد القانونية.", en: "Ensure loads are fully chained or strapped using rated bindings compliant with dimension and weight laws." },
+      { id: 'b4_10', ar: "الالتزام بالإبلاغ الفوري عن أي عارض صحي أو إرهاق بدني يعاني منه السائق لضمان سلامته والآخرين على الطريق.", en: "Ensure drivers immediately report any illness or exhaustion to guarantee safety on public and oilfield roads." },
+      { id: 'b4_11', ar: "تنفيذ الفحوصات الفنية اليومية والأسبوعية للمركبات (Daily Vehicle Checklist) للتأكد من خلوها من أي أعطال خطيرة.", en: "Perform daily and weekly vehicle checks to verify the absence of critical mechanical or safety faults." },
+      { id: 'b4_12', ar: "التأكد من أن جميع الآليات والمركبات بالموقع تحمل ملصق الفحص الفني المعتمد (RAS) واستمارة ملكية سارية المفعول.", en: "Ensure all machinery and site vehicles display valid RAS inspection stickers and active registrations." },
+      { id: 'b4_13', ar: "متابعة أعمال الصيانة الوقائية لأسطول النقل بالموقع وفق جدول الصيانة لضمان كفاءة الفرامل والأنظمة الحيوية.", en: "Follow preventive maintenance schedules for transport assets to ensure optimal brake and powertrain safety." },
+      { id: 'b4_14', ar: "الاستجابة الفورية وإغلاق كافة الملاحظات الفنية المرفوعة من قبل فرق تفتيش سلامة الطرق (RSST) للزبون.", en: "Respond instantly and resolve all safety actions raised by the client's Road Safety Inspection (RSST) teams." },
+      { id: 'b4_15', ar: "إجراء تمارين إخلاء وبحث وهمية لحالات فقدان السائقين بالصحراء (Man Lost Drills) لرفع جاهزية الطوارئ.", en: "Conduct desert emergency search drills (Man Lost Drills) regularly to train site emergency response crews." },
+      { id: 'b4_16', ar: "فهم واستيعاب الإجراءات المنظمة لتجاوز القيود أو تخطي المعايير التشغيلية (Overrides) والحصول على التواثيق اللازمة.", en: "Ensure complete awareness and documentation of system override procedures whenever exceptions are required." }
+    ]
+  };
+
+  // Calculations for dashboard indicators
+  const getComplianceStats = () => {
+    const total = Object.keys(checklistState).length;
+    const verified = Object.values(checklistState).filter(val => val === 'verified').length;
+    const na = Object.values(checklistState).filter(val => val === 'na').length;
+    const activeTotal = total - na;
+    const percentage = activeTotal > 0 ? Math.round((verified / activeTotal) * 100) : 0;
+    return { total, verified, na, percentage };
+  };
+
+  const handleStatusChange = (id, newStatus) => {
+    setChecklistState(prev => ({ ...prev, [id]: newStatus }));
+  };
+
+  const setAllStatus = (status) => {
+    const updated = { ...checklistState };
+    Object.keys(updated).forEach(key => {
+      if (activeTab === 'all' || key.startsWith(activeTab)) {
+        updated[key] = status;
+      }
+    });
+    setChecklistState(updated);
+  };
+
+  const stats = getComplianceStats();
+
+  const triggerPrint = () => {
+    window.print();
+  };
+
+  return (
+    <div className={`min-h-screen bg-[#070b13] text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-900 ${lang === 'ar' ? 'rtl text-right' : 'ltr text-left'}`}>
+      
+      {/* GLOW DECORATIVE BACKDROP */}
+      <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-amber-500/5 via-transparent to-transparent pointer-events-none" />
+      
+      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 relative z-10 print:py-0 print:px-0">
+        
+        {/* INTERACTIVE NAVIGATION & CONTROLS (Hidden on Print) */}
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4 print:hidden border-b border-slate-900 pb-5">
+          {/* Logo & Corporate Identity */}
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-600 to-yellow-400 p-[2px]">
+              <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                <svg className="w-7 h-7 text-amber-500 fill-current" viewBox="0 0 24 24">
+                  <path d="M12,2A10,10 0 0,0 2,12C2,17.5 7.5,22 12,22C16.5,22 22,17.5 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,15.8 15.8,19.2 12,20C8.2,19.2 4,15.8 4,12A8,8 0 0,1 12,4Z"/>
+                  <path d="M12,6C9.79,6 8,7.79 8,10C8,13.5 12,18 12,18C12,18 16,13.5 16,10C16,7.79 14.21,6 12,6M12,8.5C12.83,8.5 13.5,9.17 13.5,10C13.5,10.83 12.83,11.5 12,11.5C11.17,11.5 10.5,10.83 10.5,10C10.5,9.17 11.17,8.5 12,8.5Z"/>
+                </svg>
+              </div>
+            </div>
+            <div>
+              <div className="font-black text-xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-500 to-amber-600">
+                {translations[lang].companyName}
+              </div>
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Oman Well Services Operations</p>
+            </div>
+          </div>
+
+          {/* Action Tools */}
+          <div className="flex flex-wrap gap-2 items-center">
+            {/* Lang Switch */}
+            <button 
+              onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 transition text-xs font-bold text-amber-400"
+            >
+              <Languages className="w-4 h-4" />
+              <span>{lang === 'ar' ? 'English' : 'العربية'}</span>
+            </button>
+
+            {/* Verification Presets */}
+            <div className="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button 
+                onClick={() => setAllStatus('verified')}
+                className="px-2.5 py-1.5 text-[10px] font-extrabold rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 transition"
+              >
+                {lang === 'ar' ? 'تأكيد الكل كـ آمن' : 'Verify All'}
+              </button>
+              <button 
+                onClick={() => setAllStatus('pending')}
+                className="px-2.5 py-1.5 text-[10px] font-extrabold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+              >
+                {lang === 'ar' ? 'إعادة ضبط' : 'Reset'}
+              </button>
+            </div>
+
+            {/* Print Trigger */}
+            <button 
+              onClick={triggerPrint}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/10 transition"
+            >
+              <Printer className="w-4 h-4" />
+              <span>{translations[lang].printBtn}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* HERO SECTION / CRITICAL METADATA HEADER */}
+        <div className="bg-slate-900/60 rounded-3xl p-6 sm:p-8 border border-slate-800/80 shadow-2xl mb-8 relative overflow-hidden print:bg-white print:text-black print:border-none print:shadow-none print:p-0">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none print:hidden" />
+          
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+            <div className="lg:col-span-2 space-y-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase tracking-widest print:border-black print:text-black">
+                <Shield className="w-3.5 h-3.5 text-amber-500 print:text-black" />
+                PDO SP-1012 & SP-1009 Safe Standards Compliance
+              </span>
+              <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-500 print:text-black print:bg-none">
+                {translations[lang].title}
+              </h1>
+              <p className="text-slate-400 font-medium text-sm print:text-slate-800">
+                {translations[lang].subtitle}
+              </p>
+              
+              {/* INTERACTIVE FORM FIELDS */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 print:gap-2">
+                <div className="relative">
+                  <span className={`absolute inset-y-0 ${lang === 'ar' ? 'right-0 pr-3' : 'left-0 pl-3'} flex items-center text-slate-500 print:text-slate-700`}>
+                    <User className="w-4 h-4" />
+                  </span>
+                  <input 
+                    type="text" 
+                    value={operatorName}
+                    onChange={(e) => setOperatorName(e.target.value)}
+                    placeholder={translations[lang].name}
+                    className={`w-full bg-slate-950 border border-slate-850 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl py-2.5 ${lang === 'ar' ? 'pr-10 pl-4' : 'pl-10 pr-4'} text-xs font-semibold text-slate-100 placeholder:text-slate-500 transition print:bg-white print:border-slate-400 print:text-black`}
+                  />
+                </div>
+
+                <div className="relative">
+                  <span className={`absolute inset-y-0 ${lang === 'ar' ? 'right-0 pr-3' : 'left-0 pl-3'} flex items-center text-slate-500 print:text-slate-700`}>
+                    <Briefcase className="w-4 h-4" />
+                  </span>
+                  <input 
+                    type="text" 
+                    value={position}
+                    onChange={(e) => setPosition(e.target.value)}
+                    placeholder={translations[lang].positionLabel}
+                    className={`w-full bg-slate-950 border border-slate-850 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl py-2.5 ${lang === 'ar' ? 'pr-10 pl-4' : 'pl-10 pr-4'} text-xs font-semibold text-slate-100 placeholder:text-slate-500 transition print:bg-white print:border-slate-400 print:text-black`}
+                  />
+                </div>
+
+                <div className="relative">
+                  <span className={`absolute inset-y-0 ${lang === 'ar' ? 'right-0 pr-3' : 'left-0 pl-3'} flex items-center text-slate-500 print:text-slate-700`}>
+                    <Calendar className="w-4 h-4" />
+                  </span>
+                  <input 
+                    type="date" 
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className={`w-full bg-slate-950 border border-slate-850 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl py-2.5 ${lang === 'ar' ? 'pr-10 pl-4' : 'pl-10 pr-4'} text-xs font-semibold text-slate-100 placeholder:text-slate-500 transition print:bg-white print:border-slate-400 print:text-black`}
+                  />
+                </div>
+              </div>
+
+              {/* RIG NUMBER / LOCATION FIELD */}
+              <div className="pt-2">
+                <div className="relative max-w-xs">
+                  <span className={`absolute inset-y-0 ${lang === 'ar' ? 'right-0 pr-3' : 'left-0 pl-3'} flex items-center text-slate-500 print:text-slate-700`}>
+                    <Compass className="w-4 h-4" />
+                  </span>
+                  <input 
+                    type="text" 
+                    value={rigNumber}
+                    onChange={(e) => setRigNumber(e.target.value)}
+                    placeholder={translations[lang].rigLabel}
+                    className={`w-full bg-slate-950 border border-slate-850 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl py-2.5 ${lang === 'ar' ? 'pr-10 pl-4' : 'pl-10 pr-4'} text-xs font-semibold text-slate-100 placeholder:text-slate-500 transition print:bg-white print:border-slate-400 print:text-black`}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* SITE SAFETY SCORE RADIAL RING */}
+            <div className="bg-[#0b101c]/90 rounded-2xl p-6 border border-slate-850 text-center flex flex-col items-center justify-center relative print:border-slate-400 print:bg-white print:text-black">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 print:text-slate-700">
+                {translations[lang].complianceScore}
+              </span>
+              
+              {/* Circular Ring Graphic */}
+              <div className="relative flex items-center justify-center w-32 h-32">
+                <svg className="w-full h-full transform -rotate-90">
+                  <circle 
+                    cx="64" cy="64" r="54" 
+                    className="stroke-slate-800 print:stroke-slate-200 fill-transparent" 
+                    strokeWidth="10"
+                  />
+                  <circle 
+                    cx="64" cy="64" r="54" 
+                    className="stroke-amber-500 fill-transparent transition-all duration-700" 
+                    strokeWidth="10"
+                    strokeDasharray={2 * Math.PI * 54}
+                    strokeDashoffset={2 * Math.PI * 54 * (1 - stats.percentage / 100)}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <div className="absolute flex flex-col items-center">
+                  <span className="text-3xl font-black text-white print:text-black">{stats.percentage}%</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">{translations[lang].verifiedShort}</span>
+                </div>
+              </div>
+
+              {/* Verified Count Metrics */}
+              <div className="flex justify-between w-full mt-4 text-[11px] font-bold px-2 text-slate-400">
+                <span className="text-emerald-400">{stats.verified} {translations[lang].verifiedShort}</span>
+                <span>{stats.na} {translations[lang].naShort}</span>
+                <span className="text-amber-500">{stats.total - stats.verified - stats.na} {translations[lang].pendingShort}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* BARRIER CATEGORY NAVIGATION CARDS (Hidden on Print) */}
+        <div className="flex gap-2 overflow-x-auto pb-3 mb-6 scrollbar-thin scrollbar-thumb-slate-900 print:hidden">
+          <button 
+            onClick={() => setActiveTab('all')}
+            className={`px-5 py-3.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all uppercase tracking-wider flex items-center gap-2 border ${
+              activeTab === 'all' 
+                ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-lg shadow-amber-500/10' 
+                : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <Compass className="w-4 h-4" />
+            {translations[lang].allBarriers}
+          </button>
+          
+          <button 
+            onClick={() => setActiveTab('b1')}
+            className={`px-5 py-3.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all uppercase tracking-wider flex items-center gap-2 border ${
+              activeTab === 'b1' 
+                ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-lg shadow-amber-500/10' 
+                : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            {lang === 'ar' ? '1. الهيدروكربونات والغازات' : '1. Hydrocarbons & H2S'}
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('b2')}
+            className={`px-5 py-3.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all uppercase tracking-wider flex items-center gap-2 border ${
+              activeTab === 'b2' 
+                ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-lg shadow-amber-500/10' 
+                : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            {lang === 'ar' ? '2. الأجسام المتساقطة' : '2. Dropped Objects'}
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('b3')}
+            className={`px-5 py-3.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all uppercase tracking-wider flex items-center gap-2 border ${
+              activeTab === 'b3' 
+                ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-lg shadow-amber-500/10' 
+                : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            {lang === 'ar' ? '3. الضغوطات والإنشاءات' : '3. Compression & Structures'}
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('b4')}
+            className={`px-5 py-3.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all uppercase tracking-wider flex items-center gap-2 border ${
+              activeTab === 'b4' 
+                ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-lg shadow-amber-500/10' 
+                : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            {lang === 'ar' ? '4. النقل البري' : '4. Land Transport'}
+          </button>
+        </div>
+
+        {/* VERIFICATION CHECKLIST SECTION */}
+        <div className="space-y-8">
+          
+          {/* BARRIER 1 CHECKLIST CARD */}
+          {(activeTab === 'all' || activeTab === 'b1') && (
+            <div className="bg-slate-900/80 rounded-3xl border border-slate-800/80 overflow-hidden shadow-xl print:border-slate-400 print:bg-white print:text-black print:shadow-none print:break-inside-avoid">
+              <div className="bg-gradient-to-r from-amber-500/10 via-amber-600/5 to-transparent p-6 border-b border-slate-800/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 print:bg-slate-100 print:text-black print:border-slate-400">
+                <div className="text-start">
+                  <h2 className="text-lg font-black text-amber-400 print:text-black">{translations[lang].b1_title}</h2>
+                  <p className="text-xs text-slate-400 mt-1 print:text-slate-700">{translations[lang].b1_desc}</p>
+                </div>
+                <div className="px-3 py-1.5 bg-slate-950 rounded-xl text-xs font-bold text-slate-300 border border-slate-800 print:border-slate-400 print:text-black print:bg-white">
+                  {checklistData.b1.filter(item => checklistState[item.id] === 'verified').length} / {checklistData.b1.length} {translations[lang].verifiedShort}
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-850 print:divide-slate-200">
+                {checklistData.b1.map((item, idx) => (
+                  <div key={item.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-900/40 transition-colors print:p-3">
+                    <div className="flex items-start gap-3.5 text-start">
+                      <span className="w-6 h-6 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-extrabold flex-shrink-0 mt-0.5 print:bg-slate-100 print:text-black print:border print:border-slate-300">
+                        {idx + 1}
+                      </span>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-250 leading-relaxed print:text-black">
+                        {lang === 'ar' ? item.ar : item.en}
+                      </p>
+                    </div>
+
+                    {/* Check Status Buttons */}
+                    <div className="flex gap-1.5 self-end md:self-center flex-shrink-0 print:hidden">
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'pending')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'pending'
+                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {translations[lang].statusPending}
+                      </button>
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'verified')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'verified'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        {translations[lang].statusVerified}
+                      </button>
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'na')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'na'
+                            ? 'bg-slate-800 text-slate-400 border border-slate-700 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <HelpCircle className="w-3.5 h-3.5" />
+                        {translations[lang].statusNA}
+                      </button>
+                    </div>
+
+                    {/* Print Only Indicator */}
+                    <div className="hidden print:block text-xs font-bold text-slate-800 border border-slate-300 rounded px-2 py-0.5">
+                      {checklistState[item.id] === 'verified' ? '✓ Safe' : checklistState[item.id] === 'na' ? 'N/A' : '[ ] Pending'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* BARRIER 2 CHECKLIST CARD */}
+          {(activeTab === 'all' || activeTab === 'b2') && (
+            <div className="bg-slate-900/80 rounded-3xl border border-slate-800/80 overflow-hidden shadow-xl print:border-slate-400 print:bg-white print:text-black print:shadow-none print:break-inside-avoid">
+              <div className="bg-gradient-to-r from-amber-500/10 via-amber-600/5 to-transparent p-6 border-b border-slate-800/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 print:bg-slate-100 print:text-black print:border-slate-400">
+                <div className="text-start">
+                  <h2 className="text-lg font-black text-amber-400 print:text-black">{translations[lang].b2_title}</h2>
+                  <p className="text-xs text-slate-400 mt-1 print:text-slate-700">{translations[lang].b2_desc}</p>
+                </div>
+                <div className="px-3 py-1.5 bg-slate-950 rounded-xl text-xs font-bold text-slate-300 border border-slate-800 print:border-slate-400 print:text-black print:bg-white">
+                  {checklistData.b2.filter(item => checklistState[item.id] === 'verified').length} / {checklistData.b2.length} {translations[lang].verifiedShort}
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-850 print:divide-slate-200">
+                {checklistData.b2.map((item, idx) => (
+                  <div key={item.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-900/40 transition-colors print:p-3">
+                    <div className="flex items-start gap-3.5 text-start">
+                      <span className="w-6 h-6 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-extrabold flex-shrink-0 mt-0.5 print:bg-slate-100 print:text-black print:border print:border-slate-300">
+                        {idx + 1}
+                      </span>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-250 leading-relaxed print:text-black">
+                        {lang === 'ar' ? item.ar : item.en}
+                      </p>
+                    </div>
+
+                    {/* Check Status Buttons */}
+                    <div className="flex gap-1.5 self-end md:self-center flex-shrink-0 print:hidden">
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'pending')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'pending'
+                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {translations[lang].statusPending}
+                      </button>
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'verified')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'verified'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        {translations[lang].statusVerified}
+                      </button>
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'na')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'na'
+                            ? 'bg-slate-800 text-slate-400 border border-slate-700 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <HelpCircle className="w-3.5 h-3.5" />
+                        {translations[lang].statusNA}
+                      </button>
+                    </div>
+
+                    {/* Print Only Indicator */}
+                    <div className="hidden print:block text-xs font-bold text-slate-800 border border-slate-300 rounded px-2 py-0.5">
+                      {checklistState[item.id] === 'verified' ? '✓ Safe' : checklistState[item.id] === 'na' ? 'N/A' : '[ ] Pending'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* BARRIER 3 CHECKLIST CARD */}
+          {(activeTab === 'all' || activeTab === 'b3') && (
+            <div className="bg-slate-900/80 rounded-3xl border border-slate-800/80 overflow-hidden shadow-xl print:border-slate-400 print:bg-white print:text-black print:shadow-none print:break-inside-avoid">
+              <div className="bg-gradient-to-r from-amber-500/10 via-amber-600/5 to-transparent p-6 border-b border-slate-800/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 print:bg-slate-100 print:text-black print:border-slate-400">
+                <div className="text-start">
+                  <h2 className="text-lg font-black text-amber-400 print:text-black">{translations[lang].b3_title}</h2>
+                  <p className="text-xs text-slate-400 mt-1 print:text-slate-700">{translations[lang].b3_desc}</p>
+                </div>
+                <div className="px-3 py-1.5 bg-slate-950 rounded-xl text-xs font-bold text-slate-300 border border-slate-800 print:border-slate-400 print:text-black print:bg-white">
+                  {checklistData.b3.filter(item => checklistState[item.id] === 'verified').length} / {checklistData.b3.length} {translations[lang].verifiedShort}
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-850 print:divide-slate-200">
+                {checklistData.b3.map((item, idx) => (
+                  <div key={item.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-900/40 transition-colors print:p-3">
+                    <div className="flex items-start gap-3.5 text-start">
+                      <span className="w-6 h-6 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-extrabold flex-shrink-0 mt-0.5 print:bg-slate-100 print:text-black print:border print:border-slate-300">
+                        {idx + 1}
+                      </span>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-250 leading-relaxed print:text-black">
+                        {lang === 'ar' ? item.ar : item.en}
+                      </p>
+                    </div>
+
+                    {/* Check Status Buttons */}
+                    <div className="flex gap-1.5 self-end md:self-center flex-shrink-0 print:hidden">
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'pending')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'pending'
+                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {translations[lang].statusPending}
+                      </button>
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'verified')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'verified'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        {translations[lang].statusVerified}
+                      </button>
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'na')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'na'
+                            ? 'bg-slate-800 text-slate-400 border border-slate-700 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <HelpCircle className="w-3.5 h-3.5" />
+                        {translations[lang].statusNA}
+                      </button>
+                    </div>
+
+                    {/* Print Only Indicator */}
+                    <div className="hidden print:block text-xs font-bold text-slate-800 border border-slate-300 rounded px-2 py-0.5">
+                      {checklistState[item.id] === 'verified' ? '✓ Safe' : checklistState[item.id] === 'na' ? 'N/A' : '[ ] Pending'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* BARRIER 4 CHECKLIST CARD */}
+          {(activeTab === 'all' || activeTab === 'b4') && (
+            <div className="bg-slate-900/80 rounded-3xl border border-slate-800/80 overflow-hidden shadow-xl print:border-slate-400 print:bg-white print:text-black print:shadow-none print:break-inside-avoid">
+              <div className="bg-gradient-to-r from-amber-500/10 via-amber-600/5 to-transparent p-6 border-b border-slate-800/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 print:bg-slate-100 print:text-black print:border-slate-400">
+                <div className="text-start">
+                  <h2 className="text-lg font-black text-amber-400 print:text-black">{translations[lang].b4_title}</h2>
+                  <p className="text-xs text-slate-400 mt-1 print:text-slate-700">{translations[lang].b4_desc}</p>
+                </div>
+                <div className="px-3 py-1.5 bg-slate-950 rounded-xl text-xs font-bold text-slate-300 border border-slate-800 print:border-slate-400 print:text-black print:bg-white">
+                  {checklistData.b4.filter(item => checklistState[item.id] === 'verified').length} / {checklistData.b4.length} {translations[lang].verifiedShort}
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-850 print:divide-slate-200">
+                {checklistData.b4.map((item, idx) => (
+                  <div key={item.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-900/40 transition-colors print:p-3">
+                    <div className="flex items-start gap-3.5 text-start">
+                      <span className="w-6 h-6 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-extrabold flex-shrink-0 mt-0.5 print:bg-slate-100 print:text-black print:border print:border-slate-300">
+                        {idx + 1}
+                      </span>
+                      <p className="text-xs sm:text-sm font-semibold text-slate-250 leading-relaxed print:text-black">
+                        {lang === 'ar' ? item.ar : item.en}
+                      </p>
+                    </div>
+
+                    {/* Check Status Buttons */}
+                    <div className="flex gap-1.5 self-end md:self-center flex-shrink-0 print:hidden">
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'pending')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'pending'
+                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {translations[lang].statusPending}
+                      </button>
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'verified')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'verified'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        {translations[lang].statusVerified}
+                      </button>
+                      <button 
+                        onClick={() => handleStatusChange(item.id, 'na')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1 ${
+                          checklistState[item.id] === 'na'
+                            ? 'bg-slate-800 text-slate-400 border border-slate-700 shadow-sm'
+                            : 'bg-slate-950/40 text-slate-500 border border-transparent hover:bg-slate-950'
+                        }`}
+                      >
+                        <HelpCircle className="w-3.5 h-3.5" />
+                        {translations[lang].statusNA}
+                      </button>
+                    </div>
+
+                    {/* Print Only Indicator */}
+                    <div className="hidden print:block text-xs font-bold text-slate-800 border border-slate-300 rounded px-2 py-0.5">
+                      {checklistState[item.id] === 'verified' ? '✓ Safe' : checklistState[item.id] === 'na' ? 'N/A' : '[ ] Pending'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+        </div>
+
+        {/* CRITICAL SAFETY DOCUMENTS FOOTER REFERENCE (Interactive Tooltips) */}
+        <div className="mt-12 bg-slate-900/40 rounded-3xl p-6 border border-slate-850/80 print:hidden">
+          <h3 className="text-md font-black text-amber-400 flex items-center gap-2 mb-6 justify-start">
+            <FileText className="w-5 h-5 text-amber-500" />
+            {translations[lang].criticalDocs}
+          </h3>
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+            {[
+              { label: "Handover", tip: translations[lang].doc_handover },
+              { label: "PTW", tip: translations[lang].doc_ptw },
+              { label: "SOP", tip: translations[lang].doc_sop },
+              { label: "JHA", tip: translations[lang].doc_jha },
+              { label: "TRIC", tip: translations[lang].doc_tric },
+              { label: "TBT", tip: translations[lang].doc_tbt },
+              { label: "BBS Observation", tip: translations[lang].doc_bbs }
+            ].map((doc, idx) => (
+              <div 
+                key={idx}
+                className="group relative bg-slate-950 hover:bg-slate-900 border border-slate-850 p-4 rounded-xl text-center cursor-help transition-all duration-300 hover:border-amber-500/20"
+              >
+                <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-2 font-bold text-xs">
+                  {idx + 1}
+                </div>
+                <div className="font-extrabold text-[11px] text-slate-200 tracking-wider">
+                  {doc.label}
+                </div>
+                
+                {/* Responsive Tooltip Container */}
+                <div className="absolute z-35 bottom-full left-1/2 transform -translate-x-1/2 mb-3 w-56 p-3 rounded-xl bg-slate-950 border border-amber-500/30 text-[10px] text-slate-300 opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-300 leading-relaxed shadow-xl text-start">
+                  <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-8 border-transparent border-t-slate-950" />
+                  {doc.tip}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* PRINTING SPECIFIC LAYOUT FOOTER */}
+        <div className="hidden print:block mt-12 border-t border-slate-300 pt-6 text-[11px] text-slate-700">
+          <div className="grid grid-cols-3 gap-6 text-center">
+            <div className="space-y-2">
+              <p className="font-bold">توقيع ومطابقة مشغل وحدة الـ FBU:</p>
+              <div className="h-10 border border-slate-400 rounded flex items-center justify-center italic text-slate-500 text-xs">
+                {operatorName || '..............................................'}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="font-bold">مراجعة مشرف السلامة والعمليات بالموقع:</p>
+              <div className="h-10 border border-slate-400 rounded flex items-center justify-center italic text-slate-400">
+                ..............................................
+              </div>
+            </div>
+            <div className="space-y-1 text-start leading-relaxed font-semibold">
+              <p className="font-black text-amber-600">Shaleem Petroleum Co.</p>
+              <p>HSE Operations Field Audit Form</p>
+              <p>FBU Verification Reference: SP-BOC-2026</p>
+            </div>
+          </div>
+        </div>
+
+        {/* REPOSITORY CREDITS FOOTER */}
+        <footer className="mt-16 text-center pb-6 border-t border-slate-900 pt-6 print:hidden">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/40 border border-slate-800 text-[11px] text-slate-400 font-semibold tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <span>{translations[lang].designerTag}</span>
+          </div>
+        </footer>
+
+      </div>
+    </div>
+  );
+}
+
